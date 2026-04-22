@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Persiapan UTS - Islamic Worldview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f172a; color: white; font-family: 'Inter', sans-serif; }
+        .quiz-card { background: #1e293b; border-radius: 1rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .option-btn { transition: all 0.2s; border: 1px solid #334155; }
+        .option-btn:hover { background: #334155; transform: translateX(5px); }
+        .correct { background: #10b981 !important; border-color: #059669 !important; }
+        .wrong { background: #ef4444 !important; border-color: #dc2626 !important; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+    <div class="max-w-3xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-emerald-400">🚀 UTS Prep: Islamic Studies</h1>
+            <p class="text-slate-400 mt-2">Kumpulan soal tersulit untuk persiapan ujian</p>
+        </header>
+
+        <div id="quiz-container" class="quiz-card p-6 md:p-8">
+            <div class="flex justify-between items-center mb-6">
+                <span id="progress" class="text-sm font-medium text-emerald-500 uppercase tracking-widest">Soal 1 dari 20</span>
+                <span id="score" class="text-sm text-slate-400">Skor: 0</span>
+            </div>
+            
+            <h2 id="question" class="text-xl font-semibold leading-relaxed mb-8">Loading pertanyaan...</h2>
+            
+            <div id="options" class="space-y-4">
+                </div>
+
+            <div id="feedback" class="mt-8 p-4 rounded-lg hidden"></div>
+
+            <button id="next-btn" class="w-full mt-8 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl hidden transition">
+                Pertanyaan Selanjutnya →
+            </button>
+        </div>
+
+        <div id="result-screen" class="quiz-card p-10 text-center hidden">
+            <h2 class="text-4xl font-bold mb-4">Ujian Selesai! 🎉</h2>
+            <p id="final-score" class="text-2xl mb-8 font-light"></p>
+            <button onclick="location.reload()" class="bg-emerald-600 hover:bg-emerald-500 px-8 py-3 rounded-full font-bold">
+                Coba Lagi
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "Menurut James W. Sire (1988), worldview didefinisikan sebagai sekumpulan 'presupposisi'. Manakah pernyataan yang paling akurat?", options: ["Asumsi dasar yang harus selalu benar", "Fondasi yang mungkin benar atau palsu, dipegang sadar atau tidak", "Sistem yang hanya fokus pada asal-usul manusia", "Refleksi rasional murni tanpa intuisi"], correct: 1 },
+            { q: "Apa hubungan worldview dengan sains dan teknologi menurut Alparslan Acikgence?", options: ["Sains bersifat netral", "Worldview hanya pengaruhi etika", "Seluruh aktivitas ilmiah adalah manifestasi worldview", "Teknologi terpisah dari metafisika"], correct: 2 },
+            // ... (tambah soal lainnya di sini)
+            { q: "Apa perbedaan spesifik antara Nabi dan Rasul?", options: ["Nabi manusia, Rasul malaikat", "Nabi menerima wahyu, Rasul wajib menyampaikan (tabligh)", "Rasul dapat kitab, Nabi hanya mimpi", "Nabi untuk manusia, Rasul untuk jin"], correct: 1 }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        const qEl = document.getElementById('question');
+        const optEl = document.getElementById('options');
+        const nextBtn = document.getElementById('next-btn');
+        const progressEl = document.getElementById('progress');
+        const scoreEl = document.getElementById('score');
+        const feedbackEl = document.getElementById('feedback');
+
+        function loadQuestion() {
+            const currentQ = questions[currentIdx];
+            qEl.innerText = currentQ.q;
+            progressEl.innerText = `Soal ${currentIdx + 1} dari ${questions.length}`;
+            optEl.innerHTML = '';
+            feedbackEl.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            currentQ.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.innerText = opt;
+                btn.className = "option-btn w-full text-left p-4 rounded-xl text-slate-300 hover:text-white";
+                btn.onclick = () => checkAnswer(i);
+                optEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected) {
+            const currentQ = questions[currentIdx];
+            const buttons = optEl.getElementsByTagName('button');
+            
+            for(let btn of buttons) btn.disabled = true;
+
+            if(selected === currentQ.correct) {
+                buttons[selected].classList.add('correct');
+                score += 5;
+                scoreEl.innerText = `Skor: ${score}`;
+            } else {
+                buttons[selected].classList.add('wrong');
+                buttons[currentQ.correct].classList.add('correct');
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        nextBtn.onclick = () => {
+            currentIdx++;
+            if(currentIdx < questions.length) {
+                loadQuestion();
+            } else {
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('final-score').innerText = `Skor Akhir Kamu: ${score}`;
+            }
+        };
+
+        loadQuestion();
+    </script>
+</body>
+</html>
